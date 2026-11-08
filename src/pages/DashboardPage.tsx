@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
-import { IconActivity, IconCalendar, IconMapPin, IconRefresh, IconUsers } from '../components/icons'
+import { IconActivity, IconCalendar, IconRefresh, IconUsers } from '../components/icons'
 import { Barras, GraficoRosca, SerieAtendimentos } from '../components/dashboard/Charts'
 import { Button, Card } from '../components/ui'
 import { getDashboardMedicos, getDashboardResumo, type DashboardFiltro, type DashboardResumo, type Granularidade } from '../lib/dashboard'
+
+const MapaPacientes = lazy(() => import('../components/dashboard/MapaPacientes').then((modulo) => ({ default: modulo.MapaPacientes })))
 
 function hojeEmBelem() {
   const partes = new Intl.DateTimeFormat('en-US', {
@@ -69,11 +71,15 @@ export function DashboardPage() {
   const hoje = hojeEmBelem()
   const filtro = useMemo<DashboardFiltro>(() => {
     const medico = Number(params.get('medicoId'))
+    const estado = Number(params.get('estadoCodigo'))
+    const municipio = Number(params.get('municipioCodigo'))
     const granularidade = params.get('granularidade')
     return {
       de: valido(params.get('de')) ?? diasAntes(hoje, 364),
       ate: valido(params.get('ate')) ?? hoje,
       medicoId: Number.isInteger(medico) && medico > 0 ? medico : undefined,
+      estadoCodigo: Number.isInteger(estado) && estado > 0 ? estado : undefined,
+      municipioCodigo: Number.isInteger(municipio) && municipio > 0 && estado > 0 ? municipio : undefined,
       granularidade: granularidade === 'dia' || granularidade === 'semana' ? granularidade : 'mes',
     }
   }, [params, hoje])
@@ -82,6 +88,14 @@ export function DashboardPage() {
   const [erro, setErro] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [refresh, setRefresh] = useState(0)
+  const [mostrarMapa, setMostrarMapa] = useState(() => window.matchMedia('(min-width: 768px)').matches)
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 768px)')
+    const atualizar = () => setMostrarMapa(media.matches)
+    media.addEventListener('change', atualizar)
+    return () => media.removeEventListener('change', atualizar)
+  }, [])
 
   useEffect(() => {
     if (!accessToken) return
@@ -107,12 +121,20 @@ export function DashboardPage() {
     if (novo.granularidade === 'semana' && dias > 365) novo.granularidade = 'mes'
     const query = new URLSearchParams({ de: novo.de, ate: novo.ate, granularidade: novo.granularidade })
     if (novo.medicoId) query.set('medicoId', String(novo.medicoId))
+    if (novo.estadoCodigo) query.set('estadoCodigo', String(novo.estadoCodigo))
+    if (novo.municipioCodigo) query.set('municipioCodigo', String(novo.municipioCodigo))
     setParams(query)
+  }
+
+  function selecionarLocalidade({ estadoCodigo, municipioCodigo }: { estadoCodigo?: number; municipioCodigo?: number }) {
+    alterar({ estadoCodigo, municipioCodigo })
   }
 
   function abrirAtendimentos(de?: string, ate?: string, status?: string) {
     const query = new URLSearchParams({ de: de && de > filtro.de ? de : filtro.de, ate: ate && ate < filtro.ate ? ate : filtro.ate })
     if (filtro.medicoId) query.set('medicoId', String(filtro.medicoId))
+    if (filtro.estadoCodigo) query.set('estadoCodigo', String(filtro.estadoCodigo))
+    if (filtro.municipioCodigo) query.set('municipioCodigo', String(filtro.municipioCodigo))
     if (status) query.set('status', status)
     navigate(`/atendimentos?${query}`)
   }
@@ -121,15 +143,23 @@ export function DashboardPage() {
 
   return <div className="mx-auto flex w-full max-w-[1560px] flex-col gap-3 text-tm-fg">
     <section aria-label="Filtros do dashboard" className="hidden flex-wrap items-end gap-2 rounded-tm-card border border-tm-border bg-tm-surface px-3 py-2.5 shadow-tm-card md:flex">
+            <label className="flex min-w-[135px] flex-col gap-1 text-tm-xs font-semibold text-tm-fg-muted">Filtro de Período
+
       <div className="flex flex-wrap gap-1.5 self-end">
-        {[30, 90, 365].map((dias) => (
-          <button key={dias} type="button"
+        {[30, 90, 365].map((dias) => {
+          const ativo = filtro.de === diasAntes(hoje, dias - 1) && filtro.ate === hoje
+          return <button key={dias} type="button" aria-pressed={ativo}
             onClick={() => alterar({ de: diasAntes(hoje, dias - 1), ate: hoje, granularidade: dias === 30 ? 'dia' : 'mes' })}
-            className="h-8 rounded-tm-sm border border-tm-border bg-tm-surface-2 px-2.5 text-tm-xs font-semibold text-tm-fg-muted transition-colors hover:border-tm-primary hover:text-tm-primary">
+            className={`relative h-8 cursor-pointer rounded-tm-sm border px-2.5 text-tm-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-tm-primary ${ativo
+              ? 'border-tm-primary bg-tm-primary/20 text-tm-primary-deep'
+              : 'border-tm-border bg-tm-surface-2 text-tm-fg-muted hover:border-tm-primary hover:text-tm-primary'}`}>
+            
             {dias === 365 ? '12 meses' : dias + ' dias'}
           </button>
-        ))}
+        })}
       </div>
+            </label>
+
       <div className="mx-1 hidden h-8 w-px self-end bg-tm-border xl:block" />
       <label className="flex min-w-[135px] flex-col gap-1 text-tm-xs font-semibold text-tm-fg-muted">De
         <input type="date" value={filtro.de} onChange={(event) => alterar({ de: event.target.value })}
@@ -158,11 +188,18 @@ export function DashboardPage() {
     <p className="text-tm-sm text-tm-fg-muted md:hidden">
       Indicadores de {filtro.de.split('-').reverse().join('/')} a {filtro.ate.split('-').reverse().join('/')}
       {filtro.medicoId ? ` · ${medicos.find((medico) => medico.id === filtro.medicoId)?.nome ?? 'Médico selecionado'}` : ' · Todos os médicos'}
+      {filtro.estadoCodigo && <> · Localidade filtrada <button type="button" onClick={() => selecionarLocalidade({})} className="cursor-pointer font-semibold text-tm-primary underline">Limpar</button></>}
     </p>
 
+    {filtro.estadoCodigo && <div className="hidden items-center gap-2 rounded-tm-sm border border-tm-border bg-tm-surface-2 px-3 py-1.5 text-tm-xs text-tm-fg-muted md:flex">
+      Filtro de localidade ativo
+      <button type="button" onClick={() => selecionarLocalidade({})} className="cursor-pointer font-semibold text-tm-primary hover:underline">Limpar localidade</button>
+    </div>}
+
     {erro && <Card padded={false}><div role="alert" className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"><p className="text-tm-sm text-tm-danger-fg">{erro}</p><Button variant="secondary" size="sm" onClick={() => setRefresh((n) => n + 1)}>Tentar novamente</Button></div></Card>}
-    {loading && <div role="status" aria-label="Carregando indicadores" className="grid animate-pulse grid-cols-2 gap-2.5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">{Array.from({ length: 5 }, (_, i) => <div key={i} className="h-24 rounded-tm-card bg-tm-surface-2" />)}</div>}
-    {!loading && !erro && resumo && <>
+    {loading && !resumo && <div role="status" aria-label="Carregando indicadores" className="grid animate-pulse grid-cols-2 gap-2.5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">{Array.from({ length: 5 }, (_, i) => <div key={i} className="h-24 rounded-tm-card bg-tm-surface-2" />)}</div>}
+    {loading && resumo && <p role="status" className="text-tm-xs text-tm-fg-muted">Atualizando indicadores...</p>}
+    {resumo && <>
       <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 xl:grid-cols-5" aria-label="Indicadores gerais">
         <Kpi titulo="Atendimentos" valor={resumo.indicadores.atendimentos} nota="Todos os status no período" cor="primary" icon={<IconCalendar size={16} />} />
         <Kpi titulo="Concluídos" valor={resumo.indicadores.concluidos} nota="Data prevista no período" cor="green" icon={<IconActivity size={16} />} />
@@ -177,23 +214,9 @@ export function DashboardPage() {
 
       <section className="hidden gap-2.5 md:grid lg:grid-cols-12" aria-label="Visão principal">
         <div className="lg:col-span-7">
-          <Card padded={false}>
-            <div className="flex items-center justify-between gap-3 border-b border-tm-border px-4 py-3">
-              <div>
-                <h2 className="font-tm-display text-tm-md font-bold">Mapa de calor por estado</h2>
-                <p className="text-tm-xs text-tm-fg-muted">Distribuição geográfica dos pacientes</p>
-              </div>
-              <span className="rounded-full bg-tm-surface-2 px-2 py-1 text-[10px] font-semibold text-tm-fg-muted">Em breve</span>
-            </div>
-            <div className="relative flex min-h-[220px] items-center justify-center overflow-hidden bg-tm-surface-2/50 p-5 md:min-h-[250px]"
-              style={{ backgroundImage: 'radial-gradient(var(--tm-border) 0.8px, transparent 0.8px)', backgroundSize: '18px 18px' }}>
-              <div className="relative flex max-w-xs flex-col items-center rounded-tm-card border border-tm-border bg-tm-surface px-5 py-4 text-center shadow-tm-card">
-                <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-tm-sm bg-tm-accent-primary-bg text-tm-accent-primary-fg"><IconMapPin size={18} /></span>
-                <strong className="text-tm-sm">Área reservada para o mapa</strong>
-                <span className="mt-1 text-tm-xs leading-4 text-tm-fg-muted">O mapa de calor por estado ocupará este espaço.</span>
-              </div>
-            </div>
-          </Card>
+          {mostrarMapa && <Suspense fallback={<div className="h-[420px] animate-pulse rounded-tm-card bg-tm-surface-2" />}>
+            <MapaPacientes token={accessToken!} filtro={filtro} refresh={refresh} onSelect={selecionarLocalidade} />
+          </Suspense>}
         </div>
         <div className="lg:col-span-5">
           <Bloco titulo="Evolução dos atendimentos" descricao="Data prevista · selecione uma coluna para abrir os registros">

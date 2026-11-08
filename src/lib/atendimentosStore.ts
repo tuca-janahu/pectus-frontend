@@ -187,6 +187,8 @@ export interface FiltrosAtendimentos {
   de?: string
   ate?: string
   medicoId?: number
+  estadoCodigo?: number
+  municipioCodigo?: number
   status?: ApiStatus
 }
 
@@ -195,6 +197,8 @@ export async function listAtendimentos(accessToken: string, filtros?: FiltrosAte
   if (filtros?.de) params.set('de', `${filtros.de}T00:00:00-03:00`)
   if (filtros?.ate) params.set('ate', `${filtros.ate}T23:59:59.999-03:00`)
   if (filtros?.medicoId) params.set('medicoId', String(filtros.medicoId))
+  if (filtros?.estadoCodigo) params.set('estadoCodigo', String(filtros.estadoCodigo))
+  if (filtros?.municipioCodigo) params.set('municipioCodigo', String(filtros.municipioCodigo))
   if (filtros?.status) params.set('status', filtros.status)
   const { atendimentos } = await request<{ atendimentos: ApiAtendimento[] }>(accessToken, `/atendimentos${params.size ? `?${params}` : ''}`)
   return atendimentos.map((atendimento) => paraAtendimento(atendimento))

@@ -93,10 +93,14 @@ export function AtendimentosPage({ onCountChange }: AtendimentosPageProps) {
     const de = query.get('de')
     const ate = query.get('ate')
     const medicoId = Number(query.get('medicoId'))
+    const estadoCodigo = Number(query.get('estadoCodigo'))
+    const municipioCodigo = Number(query.get('municipioCodigo'))
     const lista = await listAtendimentos(accessToken, {
       de: de && /^\d{4}-\d{2}-\d{2}$/.test(de) ? de : undefined,
       ate: ate && /^\d{4}-\d{2}-\d{2}$/.test(ate) ? ate : undefined,
       medicoId: Number.isInteger(medicoId) && medicoId > 0 ? medicoId : undefined,
+      estadoCodigo: Number.isInteger(estadoCodigo) && estadoCodigo > 0 ? estadoCodigo : undefined,
+      municipioCodigo: Number.isInteger(municipioCodigo) && municipioCodigo > 0 ? municipioCodigo : undefined,
     })
     setAtendimentos(lista)
     onCountChange?.(lista.length)

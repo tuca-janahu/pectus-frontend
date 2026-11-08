@@ -2,7 +2,14 @@ const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
 
 export type Granularidade = 'dia' | 'semana' | 'mes'
 export type StatusDashboard = 'AGENDADA' | 'EM_PREENCHIMENTO' | 'CONCLUIDA' | 'CANCELADA'
-export interface DashboardFiltro { de: string; ate: string; medicoId?: number; granularidade: Granularidade }
+export interface DashboardFiltro { de: string; ate: string; medicoId?: number; estadoCodigo?: number; municipioCodigo?: number; granularidade: Granularidade }
+export type DashboardMapaFiltro = Pick<DashboardFiltro, 'de' | 'ate' | 'medicoId' | 'estadoCodigo'>
+export interface DashboardMapa {
+  totalPacientes: number
+  semLocalidade: number
+  estados: Array<{ codigo: number; sigla: string; nome: string; total: number }>
+  municipios: Array<{ codigo: number; nome: string; total: number }>
+}
 export interface Contagem { total: number }
 export interface DashboardResumo {
   periodo: DashboardFiltro & { fuso: string }
@@ -37,9 +44,20 @@ async function json<T>(response: Response): Promise<T> {
 export function getDashboardResumo(token: string, filtro: DashboardFiltro, signal?: AbortSignal) {
   const params = new URLSearchParams({ de: filtro.de, ate: filtro.ate, granularidade: filtro.granularidade })
   if (filtro.medicoId) params.set('medicoId', String(filtro.medicoId))
+  if (filtro.estadoCodigo) params.set('estadoCodigo', String(filtro.estadoCodigo))
+  if (filtro.municipioCodigo) params.set('municipioCodigo', String(filtro.municipioCodigo))
   return fetch(`${API_URL}/dashboard/resumo?${params}`, {
     headers: { Authorization: `Bearer ${token}` }, signal,
   }).then((response) => json<DashboardResumo>(response))
+}
+
+export function getDashboardMapa(token: string, filtro: DashboardMapaFiltro, signal?: AbortSignal) {
+  const params = new URLSearchParams({ de: filtro.de, ate: filtro.ate })
+  if (filtro.medicoId) params.set('medicoId', String(filtro.medicoId))
+  if (filtro.estadoCodigo) params.set('estadoCodigo', String(filtro.estadoCodigo))
+  return fetch(`${API_URL}/dashboard/mapa?${params}`, {
+    headers: { Authorization: `Bearer ${token}` }, signal,
+  }).then((response) => json<DashboardMapa>(response))
 }
 
 export function getDashboardMedicos(token: string) {
