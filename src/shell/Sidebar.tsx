@@ -96,16 +96,6 @@ export function Sidebar({ route, onNavigate, onLogout, collapsed = false, onTogg
         })}
       </div>
 
-      <Link
-        to="/devs"
-        aria-label="Criadores do projeto"
-        aria-current={route === 'devs' ? 'page' : undefined}
-        title={collapsed ? 'Criadores do projeto' : undefined}
-        className={`mb-2 inline-flex min-h-9 items-center rounded-md text-tm-xs underline decoration-current/40 underline-offset-4 transition-colors hover:text-tm-primary hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tm-primary ${collapsed ? 'justify-center' : 'self-start px-3'} ${route === 'devs' ? 'font-medium text-tm-primary' : 'text-tm-fg-muted'}`}
-      >
-        {collapsed ? 'Equipe' : 'Criadores do projeto'}
-      </Link>
-
       {collapsed ? (
         <div className="flex flex-col items-center gap-2.5 pt-2">
           <button
@@ -133,6 +123,15 @@ export function Sidebar({ route, onNavigate, onLogout, collapsed = false, onTogg
           <IconButton icon={<IconLogOut size={18} />} label="Sair" onClick={onLogout} />
         </div>
       )}
+      <Link
+        to="/devs"
+        aria-label="Criadores do projeto"
+        aria-current={route === 'devs' ? 'page' : undefined}
+        title={collapsed ? 'Criadores do projeto' : undefined}
+        className="mt-1 inline-flex min-h-6 self-center items-center rounded-sm px-1 text-tm-2xs font-normal text-tm-fg-muted no-underline underline-offset-4 transition-colors hover:text-tm-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tm-primary"
+      >
+        {collapsed ? 'Equipe' : 'Criadores do projeto'}
+      </Link>
     </aside>
   )
 }
