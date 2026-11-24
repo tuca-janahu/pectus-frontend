@@ -19,6 +19,7 @@ import { PacienteDetailsPage } from './pages/pacientes/PacienteDetailsPage'
 import { AtendimentosPage } from './pages/AtendimentosPage'
 import { CalendarioPage } from './pages/CalendarioPage'
 import { IconSearch, IconFilter } from './components/icons'
+import { Devs } from './pages/devs/DevsPage'
 
 function routeIdFromPathname(pathname: string): RouteId {
   if (matchPath('/pacientes/:id', pathname)) return 'busca'
@@ -124,6 +125,8 @@ function AuthenticatedApp() {
                 <LogsPage />
               ) : item.id === 'perfil' ? (
                 <PerfilPage />
+              ) : item.id === 'devs' ? (
+                <Devs />
               ) : (
                 <ScreenPlaceholder item={item} />
               )

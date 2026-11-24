@@ -19,7 +19,8 @@ export type RouteId =
   | "busca"
   | "admin"
   | "logs"
-  | "perfil";
+  | "perfil"
+  | "devs";
 
 export interface NavItem {
   id: RouteId;
@@ -86,4 +87,5 @@ export const TM_NAV_ITEMS: NavItem[] = [
     path: "/perfil",
     icon: <IconUser size={20} />,
   },
+  { id: "devs", label: "Devs", path: "/devs", icon: <IconUsers size={20} /> },
 ];

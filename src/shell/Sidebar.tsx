@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Avatar, IconButton } from '../components/ui'
 import { IconChevronLeft, IconLogOut, IconMenu, IconMoon, IconStethoscope, IconSun } from '../components/icons'
 import { useAuth } from '../auth/AuthContext'
@@ -23,7 +24,7 @@ export function Sidebar({ route, onNavigate, onLogout, collapsed = false, onTogg
   const name = user?.nome ?? ''
   const isAdmin = user?.roles.includes('ADMIN') ?? false
   const visibleNavItems = TM_NAV_ITEMS.filter(
-    (item) => !item.adminOnly || isAdmin,
+    (item) => item.id !== 'devs' && (!item.adminOnly || isAdmin),
   )
   const subtitle = user?.medico?.crm ?? (user?.roles.includes('ADMIN') ? 'Administrador' : user?.email ?? '')
   const initials = initialsFromName(name)
@@ -94,6 +95,16 @@ export function Sidebar({ route, onNavigate, onLogout, collapsed = false, onTogg
           )
         })}
       </div>
+
+      <Link
+        to="/devs"
+        aria-label="Criadores do projeto"
+        aria-current={route === 'devs' ? 'page' : undefined}
+        title={collapsed ? 'Criadores do projeto' : undefined}
+        className={`mb-2 inline-flex min-h-9 items-center rounded-md text-tm-xs underline decoration-current/40 underline-offset-4 transition-colors hover:text-tm-primary hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tm-primary ${collapsed ? 'justify-center' : 'self-start px-3'} ${route === 'devs' ? 'font-medium text-tm-primary' : 'text-tm-fg-muted'}`}
+      >
+        {collapsed ? 'Equipe' : 'Criadores do projeto'}
+      </Link>
 
       {collapsed ? (
         <div className="flex flex-col items-center gap-2.5 pt-2">

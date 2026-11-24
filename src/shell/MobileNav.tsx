@@ -9,7 +9,7 @@ export interface MobileNavProps {
 export function MobileNav({ route, onNavigate }: MobileNavProps) {
   const { user } = useAuth()
   const isAdmin = user?.roles.includes('ADMIN') ?? false
-  const visibleNavItems = TM_NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin)
+  const visibleNavItems = TM_NAV_ITEMS.filter((item) => item.id !== 'devs' && (!item.adminOnly || isAdmin))
 
   return (
     <nav
