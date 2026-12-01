@@ -85,7 +85,7 @@ export function DevsPage() {
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 text-center max-w-4xl mx-auto">
           <h3 className="text-base font-bold text-gray-800 mb-2">Sobre o Projeto</h3>
           <p className="text-sm text-gray-600 leading-relaxed">
-            O sistema PECTUS é resultado de um projeto desenvolvido por uma equipe de estudantes do curso de Engenharia de Computação e de Engenharia de Controle e Automação da Universidade SENAI CIMATEC, no âmbito da Trilha Técnico-Gestor.
+            O sistema Traqueoplastias é resultado de um projeto desenvolvido por uma equipe de estudantes do curso de Engenharia de Computação e de Engenharia de Controle e Automação da Universidade SENAI CIMATEC, no âmbito da Trilha Técnico-Gestor.
           </p>
         </div>
       </section>

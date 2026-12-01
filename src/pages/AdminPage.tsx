@@ -367,7 +367,7 @@ export function AdminPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="email@pectus.com"
+              placeholder="email@exemplo.com"
               icon={<IconMail size={18} />}
               required
             />

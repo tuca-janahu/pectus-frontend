@@ -19,33 +19,20 @@ export function AuthShell({ children, title, subtitle }: { children: ReactNode; 
             <IconStethoscope size={26} />
           </div>
           <div>
-            <div className="text-[20px] font-bold tracking-[-0.01em]">Pectus</div>
+            <div className="text-[20px] font-bold tracking-[-0.01em]">Traqueoplastias</div>
             <div className="text-[12px] opacity-80">Acompanhamento de traqueoplastias</div>
           </div>
         </div>
-        <div className="max-w-[480px]">
+        <div className="max-w-xl my-auto">
           <div className="mb-4 text-[clamp(32px,4vw,44px)] font-bold leading-[1.05] tracking-[-0.03em]">
             Atendimentos e histórico clínico em um só lugar.
           </div>
           <div className="text-[15px] leading-[1.55] opacity-85">
-            Calendário cirúrgico, prontuário compacto e busca rápida — em uma só tela. Pensado para a rotina do
+            Calendário cirúrgico, prontuário compacto e busca rápida em uma só tela. Pensado para a rotina do
             consultório.
           </div>
         </div>
-        <div className="flex gap-8 opacity-85">
-          <div>
-            <div className="text-[26px] font-bold tracking-[-0.02em]">2.4k+</div>
-            <div className="text-[12px] opacity-80">Atendimentos clínicos</div>
-          </div>
-          <div>
-            <div className="text-[26px] font-bold tracking-[-0.02em]">180</div>
-            <div className="text-[12px] opacity-80">Pacientes ativos</div>
-          </div>
-          <div>
-            <div className="text-[26px] font-bold tracking-[-0.02em]">99.8%</div>
-            <div className="text-[12px] opacity-80">Disponibilidade</div>
-          </div>
-        </div>
+        
       </div>
 
       <div className="relative z-[1] flex min-h-dvh items-center justify-center px-5 py-8">
