@@ -1,30 +1,30 @@
-export type FichaStatus = 'agendada' | 'concluida' | 'cancelada' | 'pendente'
+export type AtendimentoStatus = 'agendada' | 'concluida' | 'cancelada' | 'pendente'
 
-const STATUS_MAP: Record<FichaStatus, { label: string; classes: string; dotClass: string }> = {
+const STATUS_MAP: Record<AtendimentoStatus, { label: string; classes: string; dotClass: string }> = {
   agendada: {
-    label: 'Agendada',
+    label: 'Agendado',
     classes: 'bg-tm-status-agendada-bg text-tm-status-agendada-fg',
     dotClass: 'bg-tm-status-agendada-dot',
   },
   concluida: {
-    label: 'Concluída',
+    label: 'Concluído',
     classes: 'bg-tm-status-concluida-bg text-tm-status-concluida-fg',
     dotClass: 'bg-tm-status-concluida-dot',
   },
   cancelada: {
-    label: 'Cancelada',
+    label: 'Cancelado',
     classes: 'bg-tm-status-cancelada-bg text-tm-status-cancelada-fg',
     dotClass: 'bg-tm-status-cancelada-dot',
   },
   pendente: {
-    label: 'Pendente',
+    label: 'Em preenchimento',
     classes: 'bg-tm-status-pendente-bg text-tm-status-pendente-fg',
     dotClass: 'bg-tm-status-pendente-dot',
   },
 }
 
 export interface StatusBadgeProps {
-  status: FichaStatus
+  status: AtendimentoStatus
 }
 
 export function StatusBadge({ status }: StatusBadgeProps) {
